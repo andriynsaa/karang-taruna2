@@ -86,7 +86,6 @@ $siteLogoUrl = $siteLogo
                 <a href="{{ url('/') }}#beranda" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Beranda</a>
                 <a href="{{ url('/') }}#profil" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Profil</a>
                 <a href="{{ url('/') }}#divisi" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Divisi</a>
-                <a href="{{ url('/') }}#anggota" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Anggota</a>
                 <a href="{{ url('/') }}#berita" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Berita</a>
                 <a href="{{ url('/') }}#kegiatan" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Kegiatan</a>
                 <a href="{{ url('/') }}#galeri" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Galeri</a>

@@ -1,12 +1,14 @@
 
 <?php
 
+use App\Http\Controllers\Public\NewsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Public\DivisionController as PublicDivisionController;
+
 
 Route::get('/', function () {
     return view('public.home');
@@ -18,6 +20,10 @@ Route::get('/divisi', [PublicDivisionController::class, 'index'])
 
 Route::get('/divisi/{division}', [PublicDivisionController::class, 'show'])
     ->name('public.divisions.show');
+
+// HALAMAN DETAIL BERITA
+Route::get('/berita/{slug}', [NewsController::class, 'show'])
+    ->name('public.news.show');
 
 // LOGIN DAN ADMIN PANEL
 Route::prefix('admin')->name('admin.')->group(function () {
