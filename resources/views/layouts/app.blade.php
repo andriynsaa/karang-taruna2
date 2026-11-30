@@ -142,7 +142,6 @@ $siteLogoUrl = $siteLogo
                 <a @click="menuOpen = false" href="{{ url('/') }}#beranda" class="text-sm font-medium">Beranda</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#profil" class="text-sm font-medium">Profil</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#divisi" class="text-sm font-medium">Divisi</a>
-                <a @click="menuOpen = false" href="{{ url('/') }}#anggota" class="text-sm font-medium">Anggota</a>
                 <a @click="menuOpen = false" href="{{ route('public.news.index') }}" class="text-sm font-medium">Berita</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#kegiatan" class="text-sm font-medium">Kegiatan</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#galeri" class="text-sm font-medium">Galeri</a>
