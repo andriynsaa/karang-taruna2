@@ -210,11 +210,6 @@
                         <p class="mt-3 text-sm leading-relaxed text-slate-500">
                             {{ \App\Models\SiteSetting::getValue('site_description', 'Website resmi Karang Taruna.') }}
                         </p>
-
-                        <a href="{{ url('/') }}"
-                           class="mt-5 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-900">
-                            Kunjungi Website →
-                        </a>
                     </div>
                 </aside>
 

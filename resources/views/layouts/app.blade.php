@@ -1,14 +1,13 @@
-
 @php
 $siteName = \App\Models\SiteSetting::getValue('site_name', 'Karang Taruna');
 $siteLogo = \App\Models\SiteSetting::getValue('site_logo');
 $siteDescription = \App\Models\SiteSetting::getValue('site_description', 'Website resmi Karang Taruna');
 
 $siteLogoUrl = $siteLogo
-    ? (str_starts_with($siteLogo, 'site-settings/')
-        ? asset('storage/' . $siteLogo)
-        : asset($siteLogo))
-    : null;
+? (str_starts_with($siteLogo, 'site-settings/')
+? asset('storage/' . $siteLogo)
+: asset($siteLogo))
+: null;
 @endphp
 
 <!DOCTYPE html>
@@ -60,14 +59,14 @@ $siteLogoUrl = $siteLogo
             <a href="{{ url('/') }}" class="flex min-w-0 items-center gap-3">
 
                 @if($siteLogoUrl)
-                    <img
-                        src="{{ $siteLogoUrl }}"
-                        alt="{{ $siteName }}"
-                        class="h-10 w-10 shrink-0 rounded-full object-contain">
+                <img
+                    src="{{ $siteLogoUrl }}"
+                    alt="{{ $siteName }}"
+                    class="h-10 w-10 shrink-0 rounded-full object-contain">
                 @else
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 font-bold text-white">
-                        KT
-                    </div>
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 font-bold text-white">
+                    KT
+                </div>
                 @endif
 
                 <div class="min-w-0 leading-tight">
@@ -86,7 +85,7 @@ $siteLogoUrl = $siteLogo
                 <a href="{{ url('/') }}#beranda" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Beranda</a>
                 <a href="{{ url('/') }}#profil" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Profil</a>
                 <a href="{{ url('/') }}#divisi" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Divisi</a>
-                <a href="{{ url('/') }}#berita" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Berita</a>
+                <a href="{{ route('public.news.index') }}" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Berita</a>
                 <a href="{{ url('/') }}#kegiatan" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Kegiatan</a>
                 <a href="{{ url('/') }}#galeri" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Galeri</a>
             </div>
@@ -144,7 +143,7 @@ $siteLogoUrl = $siteLogo
                 <a @click="menuOpen = false" href="{{ url('/') }}#profil" class="text-sm font-medium">Profil</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#divisi" class="text-sm font-medium">Divisi</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#anggota" class="text-sm font-medium">Anggota</a>
-                <a @click="menuOpen = false" href="{{ url('/') }}#berita" class="text-sm font-medium">Berita</a>
+                <a @click="menuOpen = false" href="{{ route('public.news.index') }}" class="text-sm font-medium">Berita</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#kegiatan" class="text-sm font-medium">Kegiatan</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#galeri" class="text-sm font-medium">Galeri</a>
             </div>

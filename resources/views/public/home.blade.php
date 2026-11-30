@@ -368,6 +368,51 @@ $publishedNews = \App\Models\News::where('status', 'published')
             </p>
         </div>
 
+
+        {{-- DAFTAR 2 KEGIATAN TERBARU --}}
+        @if (isset($activities) && $activities->isNotEmpty())
+        <div class="mt-12 grid gap-8 md:grid-cols-2">
+            @foreach ($activities as $item)
+            <a href="{{ route('public.activities.show', $item->slug) }}"
+                class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+
+                <div class="aspect-[16/9] overflow-hidden bg-slate-100">
+                    @if ($item->gambar)
+                    <img
+                        src="{{ asset('storage/' . $item->gambar) }}"
+                        alt="{{ $item->judul }}"
+                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                    @else
+                    <div class="flex h-full items-center justify-center text-4xl text-slate-400">
+                        ◷
+                    </div>
+                    @endif
+                </div>
+
+                <div class="p-6">
+                    <p class="text-xs font-medium text-slate-500">
+                        {{ $item->tanggal->translatedFormat('d F Y') }}
+                    </p>
+
+                    <h3 class="mt-3 text-xl font-bold text-slate-900 transition group-hover:text-blue-700">
+                        {{ $item->judul }}
+                    </h3>
+
+                    <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                        {{ $item->ringkasan ?: \Illuminate\Support\Str::limit(strip_tags($item->konten), 120) }}
+                    </p>
+
+                    <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
+                        Lihat Detail Kegiatan
+                        <span class="transition group-hover:translate-x-1">→</span>
+                    </span>
+                </div>
+            </a>
+            @endforeach
+        </div>
+        @endif
+
+
         <div class="section-reveal mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-slate-100 p-8 sm:flex-row sm:items-center sm:p-12">
 
             <div>

@@ -8,10 +8,20 @@ use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Public\DivisionController as PublicDivisionController;
+use App\Http\Controllers\Public\ActivityController;
+use App\Models\Activity;
 
 
 Route::get('/', function () {
-    return view('public.home');
+    $activities = Activity::query()
+        ->where('status', 'published')
+        ->whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->orderByDesc('tanggal')
+        ->take(2)
+        ->get();
+
+    return view('public.home', compact('activities'));
 })->name('home');
 
 // HALAMAN PUBLIK DIVISI
@@ -21,9 +31,19 @@ Route::get('/divisi', [PublicDivisionController::class, 'index'])
 Route::get('/divisi/{division}', [PublicDivisionController::class, 'show'])
     ->name('public.divisions.show');
 
+// HALAMAN ARSIP BERITA
+Route::get('/berita', [NewsController::class, 'index'])
+    ->name('public.news.index');
+
 // HALAMAN DETAIL BERITA
 Route::get('/berita/{slug}', [NewsController::class, 'show'])
     ->name('public.news.show');
+
+Route::get('/kegiatan', [ActivityController::class, 'index'])
+    ->name('public.activities.index');
+
+Route::get('/kegiatan/{slug}', [ActivityController::class, 'show'])
+    ->name('public.activities.show');
 
 // LOGIN DAN ADMIN PANEL
 Route::prefix('admin')->name('admin.')->group(function () {
