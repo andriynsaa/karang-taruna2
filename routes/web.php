@@ -10,7 +10,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Public\DivisionController as PublicDivisionController;
 use App\Http\Controllers\Public\ActivityController;
 use App\Models\Activity;
-
+use App\Http\Controllers\Public\GalleryController;
 
 Route::get('/', function () {
     $activities = Activity::query()
@@ -44,6 +44,8 @@ Route::get('/kegiatan', [ActivityController::class, 'index'])
 
 Route::get('/kegiatan/{slug}', [ActivityController::class, 'show'])
     ->name('public.activities.show');
+
+Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index');
 
 // LOGIN DAN ADMIN PANEL
 Route::prefix('admin')->name('admin.')->group(function () {
