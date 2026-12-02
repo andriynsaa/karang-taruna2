@@ -31,6 +31,29 @@ $publishedNews = \App\Models\News::where('status', 'published')
 ->orderByDesc('created_at')
 ->take(3)
 ->get();
+
+// 3 FOTO DOKUMENTASI DARI 3 TAHUN TERBARU
+$galleryHighlights = \App\Models\GalleryYear::query()
+->orderByDesc('year')
+->get()
+->map(function ($galleryYear) {
+$firstPhoto = collect($galleryYear->photos ?? [])
+->filter()
+->first();
+
+if (!$firstPhoto) {
+return null;
+}
+
+return [
+'year' => $galleryYear->year,
+'path' => $firstPhoto,
+];
+})
+->filter()
+->take(3)
+->values();
+
 @endphp
 
 @extends('layouts.app')
@@ -438,6 +461,7 @@ $publishedNews = \App\Models\News::where('status', 'published')
 <section id="galeri" class="scroll-mt-28 bg-[#f8fafc] px-6 py-28">
     <div class="mx-auto max-w-6xl">
 
+        {{-- HEADER --}}
         <div class="section-reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
                 <p class="text-xs font-bold tracking-[0.25em] text-slate-400">
@@ -449,25 +473,70 @@ $publishedNews = \App\Models\News::where('status', 'published')
                 </h2>
             </div>
 
-            <a href="{{ url('/galeri') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-950">
+            <a href="{{ url('/galeri') }}"
+                class="text-sm font-semibold text-slate-600 transition hover:text-[#8b2635]">
                 Buka galeri ↗
             </a>
         </div>
 
-        <div class="section-reveal mt-12 grid gap-4 sm:grid-cols-3">
-            <div class="flex min-h-56 items-center justify-center rounded-3xl bg-slate-200 text-sm text-slate-500">
-                Dokumentasi 01
+        {{-- 3 FOTO DOKUMENTASI TERBARU --}}
+        <div class="section-reveal mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+            @forelse ($galleryHighlights as $photo)
+
+            <a href="{{ url('/galeri') }}"
+                class="group relative overflow-hidden rounded-3xl bg-slate-200 shadow-sm">
+
+                {{-- FOTO --}}
+                <div class="aspect-[4/3] overflow-hidden">
+                    <img
+                        src="{{ asset('storage/' . $photo['path']) }}"
+                        alt="Dokumentasi Karang Taruna tahun {{ $photo['year'] }}"
+                        loading="lazy"
+                        class="h-full w-full object-cover transition duration-700 group-hover:scale-110">
+                </div>
+
+                {{-- GRADIENT --}}
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+
+                {{-- INFORMASI TAHUN --}}
+                <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
+
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/70">
+                            DOKUMENTASI
+                        </p>
+
+                        <h3 class="mt-1 text-2xl font-bold text-white">
+                            {{ $photo['year'] }}
+                        </h3>
+                    </div>
+
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/20 text-white backdrop-blur-md transition group-hover:bg-white group-hover:text-slate-950">
+                        ↗
+                    </div>
+
+                </div>
+            </a>
+
+            @empty
+
+            {{-- JIKA BELUM ADA FOTO --}}
+            <div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+
+                <h3 class="text-lg font-bold text-slate-900">
+                    Belum ada dokumentasi
+                </h3>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    Foto dokumentasi akan ditampilkan di sini.
+                </p>
+
             </div>
 
-            <div class="flex min-h-56 items-center justify-center rounded-3xl bg-slate-300 text-sm text-slate-600">
-                Dokumentasi 02
-            </div>
+            @endforelse
 
-            <div class="flex min-h-56 items-center justify-center rounded-3xl bg-slate-200 text-sm text-slate-500">
-                Dokumentasi 03
-            </div>
         </div>
-
     </div>
 </section>
 

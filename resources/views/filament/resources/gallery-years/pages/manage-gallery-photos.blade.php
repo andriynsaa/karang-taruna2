@@ -1,4 +1,3 @@
-
 <x-filament-panels::page>
     <style>
         .gallery-manager {
@@ -181,6 +180,16 @@
             opacity: .45;
         }
 
+        .gallery-clear-button {
+            padding: 11px 16px;
+            border: 1px solid var(--gallery-border);
+            border-radius: 10px;
+            background: white;
+            color: #374151;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
         .gallery-preview {
             margin-top: 20px;
             padding: 16px;
@@ -197,11 +206,70 @@
             margin-top: 14px;
         }
 
-        .gallery-preview img {
+        .gallery-preview-item img {
             width: 100%;
             height: 125px;
             object-fit: cover;
             border-radius: 9px;
+        }
+
+        .gallery-preview-name {
+            display: block;
+            overflow: hidden;
+            margin-top: 5px;
+            color: var(--gallery-muted);
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gallery-progress {
+            margin-top: 20px;
+            padding: 16px;
+            border: 1px solid #c7d2fe;
+            border-radius: 13px;
+            background: #f8faff;
+        }
+
+        .gallery-progress-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .gallery-progress-track {
+            width: 100%;
+            height: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+            border-radius: 20px;
+            background: #e5e7eb;
+        }
+
+        .gallery-progress-bar {
+            height: 100%;
+            border-radius: 20px;
+            background: #4f46e5;
+            transition: width .2s ease;
+        }
+
+        .gallery-progress-detail {
+            margin-top: 9px;
+            color: var(--gallery-muted);
+            font-size: 12px;
+        }
+
+        .gallery-upload-error {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: 13px;
         }
 
         .gallery-photo-card {
@@ -273,11 +341,6 @@
             font-size: 12px;
         }
 
-        .gallery-loading {
-            color: #6366f1;
-            font-size: 13px;
-        }
-
         [x-cloak] {
             display: none !important;
         }
@@ -288,7 +351,7 @@
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .gallery-preview img {
+            .gallery-preview-item img {
                 height: 110px;
             }
 
@@ -336,9 +399,27 @@
         .dark .gallery-manager .gallery-empty strong {
             color: #f9fafb;
         }
+
+        .dark .gallery-manager .gallery-clear-button {
+            background: #1f2937;
+            border-color: #374151;
+            color: #f9fafb;
+        }
+
+        .dark .gallery-manager .gallery-progress {
+            background: #1f2937;
+            border-color: #4338ca;
+        }
+
+        .dark .gallery-manager .gallery-progress-heading {
+            color: #f9fafb;
+        }
     </style>
 
-    <div class="gallery-manager">
+    <div
+        class="gallery-manager"
+        x-data="galleryUploader"
+    >
 
         {{-- Header --}}
         <div class="gallery-heading">
@@ -378,28 +459,30 @@
             </div>
 
             <p class="gallery-section-description">
-                Pilih satu folder yang berisi foto dokumentasi.
-                Seluruh foto dalam folder akan dipilih sekaligus.
+                Pilih beberapa foto sekaligus dari perangkat.
+                Sistem akan mengunggah maksimal 10 foto dalam setiap batch.
             </p>
 
             <input
-                id="gallery-folder-input"
+                id="gallery-file-input"
+                x-ref="fileInput"
                 class="gallery-file-input"
                 type="file"
-                wire:model="uploads"
-                webkitdirectory
-                directory
                 multiple
-                accept="image/jpeg,image/png,image/webp"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                x-on:change="selectFiles($event)"
+                x-bind:disabled="uploading"
             >
 
             <label
-                for="gallery-folder-input"
+                for="gallery-file-input"
                 class="gallery-dropzone"
+                x-bind:style="uploading ? 'opacity:.5;cursor:not-allowed' : ''"
             >
-                <div class="gallery-folder-icon">📁</div>
-                <strong>Pilih Folder Foto</strong>
-                <span>JPG, PNG, WEBP · Maksimal 10 MB per foto</span>
+                <div class="gallery-folder-icon">📷</div>
+                <strong>Pilih Foto Dokumentasi</strong>
+                <span>JPG, JPEG, PNG, WEBP · Maksimal 25 MB per foto</span>
+                <span>Pilih banyak foto sekaligus, maksimal 10 foto per batch</span>
             </label>
 
             @error('uploads')
@@ -415,53 +498,126 @@
             @enderror
 
             {{-- Preview --}}
-            @if (count($uploads))
-                <div class="gallery-preview">
-                    <strong style="font-size:14px;color:#374151">
-                        {{ count($uploads) }} foto siap diunggah
-                    </strong>
+            <div
+                class="gallery-preview"
+                x-show="selectedFiles.length > 0"
+                x-cloak
+            >
+                <strong style="font-size:14px;color:#374151">
+                    <span x-text="selectedFiles.length"></span>
+                    foto dipilih
+                </strong>
 
-                    <div class="gallery-preview-grid">
-                        @foreach ($uploads as $upload)
-                            <div wire:key="preview-{{ $loop->index }}">
-                                <img
-                                    src="{{ $upload->temporaryUrl() }}"
-                                    alt="Preview foto"
-                                >
-                            </div>
-                        @endforeach
-                    </div>
+                <p class="gallery-section-description">
+                    <span x-text="totalBatches"></span>
+                    batch akan diproses secara berurutan.
+                </p>
+
+                <div class="gallery-preview-grid">
+                    <template
+                        x-for="(item, index) in selectedFiles"
+                        :key="index"
+                    >
+                        <div class="gallery-preview-item">
+                            <img
+                                :src="item.preview"
+                                :alt="item.name"
+                            >
+
+                            <span
+                                class="gallery-preview-name"
+                                x-text="item.name"
+                            ></span>
+
+                            <span
+                                class="gallery-preview-name"
+                                x-text="formatSize(item.size)"
+                            ></span>
+                        </div>
+                    </template>
                 </div>
-            @endif
+            </div>
+
+            {{-- Progress --}}
+            <div
+                class="gallery-progress"
+                x-show="uploading || phase === 'Selesai' || phase === 'Terhenti'"
+                x-cloak
+            >
+                <div class="gallery-progress-heading">
+                    <span>
+                        <span x-show="phase !== 'Selesai'">
+                            Batch <span x-text="currentBatch"></span>
+                            dari <span x-text="totalBatches"></span>
+                        </span>
+
+                        <span x-show="phase === 'Selesai'">
+                            Upload selesai
+                        </span>
+                    </span>
+
+                    <span x-text="overallProgress + '%'"></span>
+                </div>
+
+                <div class="gallery-progress-track">
+                    <div
+                        class="gallery-progress-bar"
+                        :style="'width:' + overallProgress + '%'"
+                    ></div>
+                </div>
+
+                <p class="gallery-progress-detail">
+                    <span x-text="completedCount"></span>
+                    dari <span x-text="totalFiles"></span>
+                    foto berhasil disimpan.
+
+                    <span x-show="uploading">
+                        · <span x-text="phase"></span>
+
+                        <span x-show="phase === 'Mengirim foto'">
+                            (<span x-text="batchProgress"></span>%)
+                        </span>
+                    </span>
+                </p>
+            </div>
+
+            {{-- Error --}}
+            <div
+                class="gallery-upload-error"
+                x-show="errorMessage"
+                x-cloak
+                x-text="errorMessage"
+            ></div>
 
             {{-- Tombol --}}
             <div class="gallery-upload-actions">
                 <button
                     type="button"
                     class="gallery-upload-button"
-                    wire:click="savePhotos"
-                    wire:loading.attr="disabled"
-                    wire:target="savePhotos"
-                    @disabled(count($uploads) === 0)
+                    x-on:click="startUpload()"
+                    x-bind:disabled="
+                        uploading ||
+                        selectedFiles.length === 0 ||
+                        completedCount === selectedFiles.length
+                    "
                 >
-                    ☁ Upload {{ count($uploads) ? count($uploads) . ' Foto' : 'Foto' }}
+                    <span x-show="!uploading">
+                        ☁ Mulai Upload
+                    </span>
+
+                    <span x-show="uploading">
+                        Sedang Memproses...
+                    </span>
                 </button>
 
-                <span
-                    wire:loading
-                    wire:target="uploads"
-                    class="gallery-loading"
+                <button
+                    type="button"
+                    class="gallery-clear-button"
+                    x-show="selectedFiles.length > 0 && !uploading"
+                    x-on:click="clearFiles()"
                 >
-                    Sedang mengirim foto...
-                </span>
-
-                <span
-                    wire:loading
-                    wire:target="savePhotos"
-                    class="gallery-loading"
-                >
-                    Sedang menyimpan foto...
-                </span>
+                    Bersihkan Pilihan
+                </button>
             </div>
         </div>
 
@@ -516,4 +672,175 @@
         </div>
 
     </div>
+
+    @script
+    <script>
+        Alpine.data('galleryUploader', () => ({
+            selectedFiles: [],
+            completedCount: 0,
+            batchProgress: 0,
+            uploading: false,
+            phase: '',
+            errorMessage: '',
+
+            get totalFiles() {
+                return this.selectedFiles.length;
+            },
+
+            get totalBatches() {
+                return Math.ceil(this.totalFiles / 10);
+            },
+
+            get currentBatch() {
+                return Math.min(
+                    Math.floor(this.completedCount / 10) + 1,
+                    this.totalBatches
+                );
+            },
+
+            get overallProgress() {
+                if (!this.totalFiles) return 0;
+
+                return Math.round(
+                    (this.completedCount / this.totalFiles) * 100
+                );
+            },
+
+            formatSize(bytes) {
+                if (bytes >= 1024 * 1024) {
+                    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+                }
+
+                return (bytes / 1024).toFixed(0) + ' KB';
+            },
+
+            selectFiles(event) {
+                if (this.uploading) return;
+
+                this.clearFiles();
+
+                const files = Array.from(event.target.files || []);
+                const allowed = /\.(jpe?g|png|webp)$/i;
+                const maxSize = 25 * 1024 * 1024;
+
+                const invalid = files.find(file => {
+                    return !allowed.test(file.name) || file.size > maxSize;
+                });
+
+                if (invalid) {
+                    this.errorMessage =
+                        'File "' + invalid.name +
+                        '" tidak valid. Gunakan JPG, JPEG, PNG, atau WEBP dengan ukuran maksimal 25 MB.';
+
+                    event.target.value = '';
+                    return;
+                }
+
+                this.selectedFiles = files.map(file => ({
+                    file: file,
+                    name: file.name,
+                    size: file.size,
+                    preview: URL.createObjectURL(file)
+                }));
+
+                this.errorMessage = '';
+                event.target.value = '';
+            },
+
+            clearFiles() {
+                this.selectedFiles.forEach(item => {
+                    URL.revokeObjectURL(item.preview);
+                });
+
+                this.selectedFiles = [];
+                this.completedCount = 0;
+                this.batchProgress = 0;
+                this.phase = '';
+                this.errorMessage = '';
+            },
+
+            uploadBatch(files) {
+                return new Promise((resolve, reject) => {
+                    this.$wire.uploadMultiple(
+                        'uploads',
+                        files,
+
+                        () => resolve(),
+
+                        () => reject(
+                            new Error('Pengiriman batch gagal. Periksa koneksi dan coba lagi.')
+                        ),
+
+                        event => {
+                            this.batchProgress =
+                                event.detail?.progress ?? 0;
+                        },
+
+                        () => reject(
+                            new Error('Pengiriman foto dibatalkan.')
+                        ),
+
+                        false
+                    );
+                });
+            },
+
+            async startUpload() {
+                if (this.uploading || !this.selectedFiles.length) return;
+
+                this.uploading = true;
+                this.errorMessage = '';
+
+                try {
+                    while (this.completedCount < this.totalFiles) {
+                        const start = this.completedCount;
+
+                        const batch = this.selectedFiles.slice(
+                            start,
+                            start + 10
+                        );
+
+                        const isLastBatch =
+                            start + batch.length >= this.totalFiles;
+
+                        this.batchProgress = 0;
+                        this.phase = 'Mengirim foto';
+
+                        await this.uploadBatch(
+                            batch.map(item => item.file)
+                        );
+
+                        this.phase = 'Menyimpan foto';
+
+                        const result = await this.$wire.savePhotos(
+                            isLastBatch
+                        );
+
+                        if (result !== true) {
+                            throw new Error(
+                                'Batch belum berhasil disimpan. Silakan periksa kembali.'
+                            );
+                        }
+
+                        this.completedCount += batch.length;
+                        this.batchProgress = 100;
+                    }
+
+                    this.phase = 'Selesai';
+
+                } catch (error) {
+                    this.errorMessage =
+                        error?.message ||
+                        'Terjadi kesalahan saat mengunggah foto.';
+
+                    this.phase = 'Terhenti';
+
+                } finally {
+                    this.uploading = false;
+                }
+            }
+        }));
+    </script>
+    @endscript
+
 </x-filament-panels::page>

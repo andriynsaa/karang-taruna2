@@ -27,14 +27,15 @@ class ManageGalleryPhotos extends Page
         $this->galleryYear = GalleryYear::findOrFail($record);
     }
 
-    public function savePhotos(): void
+    public function savePhotos(bool $notify = true): bool
     {
         $this->validate([
-            'uploads' => ['required', 'array', 'min:1'],
+            'uploads' => ['required', 'array', 'min:1', 'max:10'],
             'uploads.*' => [
+                'required',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'max:25600',
             ],
         ]);
 
@@ -53,10 +54,13 @@ class ManageGalleryPhotos extends Page
 
         $this->reset('uploads');
 
-        Notification::make()
-            ->title('Foto berhasil diunggah')
-            ->success()
-            ->send();
+        if ($notify) {
+            Notification::make()
+                ->title('Semua foto berhasil diunggah')
+                ->success()
+                ->send();
+        }
+        return true;
     }
 
     public function deletePhoto(string $path): void
@@ -74,7 +78,7 @@ class ManageGalleryPhotos extends Page
 
         $this->galleryYear->update([
             'photos' => array_values(
-                array_filter($photos, fn ($photo) => $photo !== $path)
+                array_filter($photos, fn($photo) => $photo !== $path)
             ),
         ]);
 

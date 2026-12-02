@@ -6,7 +6,7 @@
 @section('content')
 
 <main
-    x-data='galleryPage(@js($photos), @js($years))'
+    x-data="galleryPage(@js($photos), @js($years))"
     class="min-h-screen bg-[#f8fafc] pb-24 pt-32">
 
     {{-- HEADER --}}
@@ -23,8 +23,8 @@
                 </h1>
 
                 <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-500 sm:text-lg">
-                    Setiap kegiatan menyimpan cerita. Lihat kembali berbagai
-                    momen kebersamaan dan perjalanan organisasi kami.
+                    Setiap foto menyimpan cerita. Lihat kembali berbagai
+                    momen kebersamaan dan perjalanan Karang Taruna kami.
                 </p>
             </div>
 
@@ -48,33 +48,81 @@
         </div>
     </section>
 
-    {{-- FILTER TAHUN --}}
+    {{-- MAGIC GLASS YEAR FILTER --}}
     <section class="mt-8 px-5 sm:px-8">
         <div class="mx-auto max-w-6xl">
 
-            <div class="flex justify-start overflow-x-auto pb-3 sm:justify-center">
-                <div class="relative flex w-max items-center rounded-full border border-white/80 bg-white/65 p-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+            <div class="rounded-[26px] border border-slate-300/60 bg-slate-800/[0.88] p-2 shadow-[0_12px_40px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:p-3">
 
-                    {{-- INDIKATOR AKTIF --}}
-                    <div
-                        class="absolute left-1.5 top-1.5 h-[42px] w-[88px] rounded-full bg-[#7f1d2d] shadow-[0_5px_18px_rgba(127,29,45,0.28)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        :style="'transform: translateX(' + (activeIndex * 88) + 'px)'">
-                    </div>
+                {{-- JUDUL FILTER --}}
+                <div class="flex items-center justify-between px-1 py-1.5">
 
-                    <template x-for="filter in filters" :key="filter.value">
-                        <button
-                            type="button"
-                            @click="selectYear(filter.value)"
-                            class="relative z-10 flex h-[42px] w-[88px] shrink-0 items-center justify-center rounded-full text-sm font-bold transition-all duration-300"
-                            :class="activeYear === filter.value
-                                ? 'scale-105 text-white'
-                                : 'text-slate-500 hover:text-[#7f1d2d]'">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wide text-white/90 sm:text-xs">
+                        JELAJAHI BERDASARKAN TAHUN
+                    </p>
 
-                            <span x-text="filter.label"></span>
-                        </button>
-                    </template>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#fbcfe8"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/>
+                        <path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/>
+                    </svg>
 
                 </div>
+
+                {{-- TOMBOL TAHUN --}}
+                <div class="mt-2 overflow-x-auto rounded-full bg-white/10 p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+                    <div
+                        class="relative flex min-w-max items-center"
+                        :style="'min-width: ' + (filters.length * 100) + 'px'">
+
+                        {{-- INDIKATOR TAHUN AKTIF --}}
+                        <div
+                            class="absolute bottom-0 left-0 top-0 rounded-full bg-[#941b4b] shadow-[0_5px_18px_rgba(148,27,75,0.35)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            :style="'width: calc(100% / ' + filters.length + '); transform: translateX(' + (activeIndex * 100) + '%)'">
+                        </div>
+
+                        <template x-for="filter in filters" :key="filter.value">
+
+                            <button
+                                type="button"
+                                @click="selectYear(filter.value)"
+                                class="relative z-10 flex h-11 flex-1 items-center justify-center rounded-full px-5 text-xs font-extrabold transition-colors duration-300 sm:text-sm"
+                                :class="activeYear === filter.value
+                                    ? 'text-white'
+                                    : 'text-white/85 hover:text-white'">
+
+                                <span x-text="filter.label"></span>
+
+                            </button>
+
+                        </template>
+
+                    </div>
+
+                </div>
+
+                {{-- TAHUN TERPILIH --}}
+                <div class="px-1 pb-0.5 pt-3">
+
+                    <p class="text-xs font-medium text-white/75">
+                        Tahun terpilih:
+                        <span
+                            class="font-bold text-white"
+                            x-text="activeYear === 'semua' ? 'Semua Tahun' : activeYear">
+                        </span>
+                    </p>
+
+                </div>
+
             </div>
 
         </div>
@@ -101,25 +149,27 @@
 
                         <img
                             :src="imageUrl(photo.path)"
-                            :alt="photo.judul"
+                            :alt="'Dokumentasi Karang Taruna tahun ' + photo.year"
                             loading="lazy"
                             class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110">
 
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/0 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-100"></div>
 
                         <div class="absolute inset-x-0 bottom-0 p-3 text-white sm:p-5">
-                            <p
-                                class="text-[10px] font-bold uppercase tracking-[0.15em] text-white/70 sm:text-xs"
-                                x-text="photo.tanggal">
+
+                            <p class="text-[10px] font-bold uppercase tracking-[0.15em] text-white/70 sm:text-xs">
+                                DOKUMENTASI
                             </p>
 
                             <h3
-                                class="mt-1 line-clamp-2 text-sm font-bold leading-snug sm:text-base"
-                                x-text="photo.judul">
+                                class="mt-1 text-sm font-bold leading-snug sm:text-base"
+                                x-text="photo.year">
                             </h3>
+
                         </div>
 
                         <div class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/20 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 sm:right-4 sm:top-4">
+
                             <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -127,6 +177,7 @@
                                 <path d="m20 20-4-4" />
                                 <path d="M11 8v6M8 11h6" />
                             </svg>
+
                         </div>
 
                     </button>
@@ -142,6 +193,7 @@
                 class="py-24 text-center">
 
                 <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -149,6 +201,7 @@
                         <circle cx="8.5" cy="8.5" r="1.5" />
                         <path d="m21 15-5-5L5 21" />
                     </svg>
+
                 </div>
 
                 <h3 class="mt-5 text-lg font-bold text-slate-800">
@@ -158,6 +211,7 @@
                 <p class="mt-2 text-sm text-slate-500">
                     Foto untuk tahun ini belum tersedia.
                 </p>
+
             </div>
 
         </div>
@@ -198,6 +252,7 @@
                     stroke-width="2" stroke-linecap="round">
                     <path d="m18 6-12 12M6 6l12 12" />
                 </svg>
+
             </button>
 
             {{-- FOTO --}}
@@ -205,7 +260,7 @@
 
                 <img
                     :src="currentPhoto ? imageUrl(currentPhoto.path) : ''"
-                    :alt="currentPhoto ? currentPhoto.judul : ''"
+                    :alt="currentPhoto ? 'Dokumentasi tahun ' + currentPhoto.year : ''"
                     class="max-h-full max-w-full rounded-xl object-contain shadow-2xl sm:rounded-2xl">
 
                 {{-- SEBELUMNYA --}}
@@ -220,6 +275,7 @@
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m15 18-6-6 6-6" />
                     </svg>
+
                 </button>
 
                 {{-- BERIKUTNYA --}}
@@ -234,6 +290,7 @@
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="m9 18 6-6-6-6" />
                     </svg>
+
                 </button>
 
             </div>
@@ -241,15 +298,14 @@
             {{-- INFORMASI FOTO --}}
             <div class="mt-5 w-full max-w-3xl text-center text-white">
 
-                <h3
-                    class="text-lg font-bold sm:text-xl"
-                    x-text="currentPhoto ? currentPhoto.judul : ''">
-                </h3>
-
-                <p
-                    class="mt-2 text-sm text-white/60"
-                    x-text="currentPhoto ? currentPhoto.tanggal : ''">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
+                    DOKUMENTASI KARANG TARUNA
                 </p>
+
+                <h3
+                    class="mt-2 text-lg font-bold sm:text-xl"
+                    x-text="currentPhoto ? 'Tahun ' + currentPhoto.year : ''">
+                </h3>
 
                 <p class="mt-3 text-xs font-semibold tracking-wider text-white/40">
                     <span x-text="lightboxIndex + 1"></span>

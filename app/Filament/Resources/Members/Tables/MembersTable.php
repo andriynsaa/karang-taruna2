@@ -29,6 +29,7 @@ class MembersTable
 
                 TextColumn::make('division.nama_divisi')
                     ->label('Divisi')
+                    ->placeholder('Pengurus Organisasi')
                     ->searchable()
                     ->sortable()
                     ->badge(),
@@ -37,9 +38,18 @@ class MembersTable
                     ->label('Jabatan')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'ketua' => 'Ketua',
-                        'wakil' => 'Wakil',
-                        'anggota' => 'Anggota',
+                        'penasihat' => 'Penasihat',
+                        'pembina' => 'Pembina',
+                        'ketua_karang_taruna' => 'Ketua Karang Taruna',
+                        'wakil_ketua' => 'Wakil Ketua',
+                        'sekretaris_1' => 'Sekretaris 1',
+                        'sekretaris_2' => 'Sekretaris 2',
+                        'bendahara_1' => 'Bendahara 1',
+                        'bendahara_2' => 'Bendahara 2',
+                        'pengurus_lainnya' => 'Pengurus Lainnya',
+                        'ketua' => 'Ketua Divisi',
+                        'wakil' => 'Wakil Divisi',
+                        'anggota' => 'Anggota Divisi',
                         default => $state,
                     })
                     ->sortable(),
@@ -64,9 +74,18 @@ class MembersTable
                 SelectFilter::make('jabatan')
                     ->label('Filter Jabatan')
                     ->options([
-                        'ketua' => 'Ketua',
-                        'wakil' => 'Wakil',
-                        'anggota' => 'Anggota',
+                        'penasihat' => 'Penasihat',
+                        'pembina' => 'Pembina',
+                        'ketua_karang_taruna' => 'Ketua Karang Taruna',
+                        'wakil_ketua' => 'Wakil Ketua',
+                        'sekretaris_1' => 'Sekretaris 1',
+                        'sekretaris_2' => 'Sekretaris 2',
+                        'bendahara_1' => 'Bendahara 1',
+                        'bendahara_2' => 'Bendahara 2',
+                        'pengurus_lainnya' => 'Pengurus Lainnya',
+                        'ketua' => 'Ketua Divisi',
+                        'wakil' => 'Wakil Divisi',
+                        'anggota' => 'Anggota Divisi',
                     ]),
             ])
             ->defaultSort('division_id')

@@ -3,36 +3,29 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use App\Models\Activity;
+use App\Models\GalleryYear;
 
 class GalleryController extends Controller
 {
     public function index()
     {
-        $activities = Activity::query()
-            ->where('status', 'published')
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
-            ->whereNotNull('galeri')
-            ->orderByDesc('tanggal')
+        $galleryYears = GalleryYear::query()
+            ->whereNotNull('photos')
+            ->orderByDesc('year')
             ->get();
 
-        $photos = $activities->flatMap(function ($activity) {
-            return collect($activity->galeri ?? [])
-                ->take(10)
+        $photos = $galleryYears->flatMap(function ($galleryYear) {
+            return collect($galleryYear->photos ?? [])
                 ->map(fn ($photo) => [
                     'path' => $photo,
-                    'judul' => $activity->judul,
-                    'tanggal' => $activity->tanggal->translatedFormat('d F Y'),
-                    'year' => $activity->tanggal->format('Y'),
-                    'slug' => $activity->slug,
+                    'year' => (string) $galleryYear->year,
                 ]);
         })->values();
 
-        $years = $photos
+        $years = $galleryYears
+            ->filter(fn ($galleryYear) => ! empty($galleryYear->photos))
             ->pluck('year')
-            ->unique()
-            ->sortDesc()
+            ->map(fn ($year) => (string) $year)
             ->values();
 
         return view('public.gallery.index', compact(

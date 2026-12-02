@@ -11,6 +11,9 @@ use App\Http\Controllers\Public\DivisionController as PublicDivisionController;
 use App\Http\Controllers\Public\ActivityController;
 use App\Models\Activity;
 use App\Http\Controllers\Public\GalleryController;
+use App\Http\Controllers\Public\StructureController;
+use App\Http\Controllers\Public\RegistrationController;
+
 
 Route::get('/', function () {
     $activities = Activity::query()
@@ -82,3 +85,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('logout');
     });
 });
+
+Route::get('/struktur', [StructureController::class, 'index'])
+    ->name('public.structure.index');
+
+Route::get('/pendaftaran', [RegistrationController::class, 'index'])
+    ->name('public.registration.index');
+
+Route::post('/pendaftaran', [RegistrationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('public.registration.store');
+
+Route::post('/pendaftaran/riwayat', [RegistrationController::class, 'history'])
+    ->middleware('throttle:10,1')
+    ->name('public.registration.history');

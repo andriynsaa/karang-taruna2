@@ -1,3 +1,4 @@
+
 @php
 $siteName = \App\Models\SiteSetting::getValue('site_name', 'Karang Taruna');
 $siteLogo = \App\Models\SiteSetting::getValue('site_logo');
@@ -81,13 +82,20 @@ $siteLogoUrl = $siteLogo
             </a>
 
             {{-- MENU DESKTOP --}}
-            <div class="hidden items-center gap-7 md:flex">
+            <div class="hidden items-center gap-6 md:flex">
                 <a href="{{ url('/') }}#beranda" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Beranda</a>
                 <a href="{{ url('/') }}#profil" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Profil</a>
                 <a href="{{ url('/') }}#divisi" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Divisi</a>
                 <a href="{{ route('public.news.index') }}" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Berita</a>
                 <a href="{{ url('/') }}#kegiatan" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Kegiatan</a>
                 <a href="{{ url('/') }}#galeri" class="text-sm font-medium text-slate-600 transition hover:text-slate-950">Galeri</a>
+
+                {{-- PENDAFTARAN --}}
+                <a
+                    href="{{ url('/pendaftaran') }}"
+                    class="rounded-full bg-[#8b2635] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#701d2a]">
+                    Pendaftaran
+                </a>
             </div>
 
             {{-- TOMBOL MOBILE --}}
@@ -145,6 +153,14 @@ $siteLogoUrl = $siteLogo
                 <a @click="menuOpen = false" href="{{ route('public.news.index') }}" class="text-sm font-medium">Berita</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#kegiatan" class="text-sm font-medium">Kegiatan</a>
                 <a @click="menuOpen = false" href="{{ url('/') }}#galeri" class="text-sm font-medium">Galeri</a>
+
+                {{-- PENDAFTARAN --}}
+                <a
+                    @click="menuOpen = false"
+                    href="{{ url('/pendaftaran') }}"
+                    class="rounded-xl bg-[#8b2635] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#701d2a]">
+                    Pendaftaran Anggota ↗
+                </a>
             </div>
 
         </div>
